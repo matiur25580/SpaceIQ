@@ -1,0 +1,2 @@
+import mongoose from "mongoose";import {app} from "./app.js";import {env} from "./config.js";import {logger} from "./logger.js";
+try{await mongoose.connect(env.MONGODB_URI);const server=app.listen(env.PORT,()=>logger.info({port:env.PORT},"SpaceIQ API listening"));const shutdown=async()=>{server.close();await mongoose.disconnect();process.exit(0);};process.on("SIGTERM",shutdown);process.on("SIGINT",shutdown);}catch(error){logger.fatal({err:error},"API startup failed");process.exit(1);}
