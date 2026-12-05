@@ -1,6 +1,6 @@
-import{createHash,createHmac,randomBytes,scrypt as scryptCb,timingSafeEqual}from"node:crypto";import{promisify}from"node:util";
+import{createHash,createHmac,randomBytes,scrypt as scryptCb,timingSafeEqual}from"node:crypto";import{promisify}from"node:util";import{env}from"./config.js";
 const scrypt=promisify(scryptCb);
-const secret=()=>{const value=process.env.AUTH_SECRET;if(!value||value.length<32)throw new Error("AUTH_SECRET must contain at least 32 characters");return value;};
+const secret=()=>env.AUTH_SECRET;
 export async function hashPassword(password:string){const salt=randomBytes(16).toString("hex");const key=await scrypt(password,salt,64) as Buffer;return salt+":"+key.toString("hex");}
 export async function verifyPassword(password:string,stored:string){const [salt,hex]=stored.split(":");if(!salt||!hex)return false;const key=await scrypt(password,salt,64) as Buffer;const expected=Buffer.from(hex,"hex");return expected.length===key.length&&timingSafeEqual(key,expected);}
 export function hashToken(token:string){return createHash("sha256").update(token).digest("hex");}
