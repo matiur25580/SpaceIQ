@@ -1,5 +1,5 @@
 import mongoose,{Schema}from"mongoose";
-const opts={timestamps:true,versionKey:false};
+const opts={timestamps:true,versionKey:false} as const;
 const userSchema=new Schema({email:{type:String,required:true,lowercase:true,trim:true},passwordHash:{type:String,required:true},name:{type:String,required:true}},opts);userSchema.index({email:1},{unique:true});
 const orgSchema=new Schema({name:{type:String,required:true},slug:{type:String,required:true,lowercase:true}},opts);orgSchema.index({slug:1},{unique:true});
 const memberSchema=new Schema({organizationId:{type:Schema.Types.ObjectId,ref:"Organization",required:true,index:true},userId:{type:Schema.Types.ObjectId,ref:"User",required:true,index:true},role:{type:String,enum:["owner","admin","workplace_manager","member","viewer"],default:"member"}},opts);memberSchema.index({organizationId:1,userId:1},{unique:true});
