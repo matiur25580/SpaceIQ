@@ -1,27 +1,20 @@
 # SpaceIQ — Workplace Intelligence Platform
 
-SpaceIQ is an enterprise workplace utilization platform for managing offices, desks and shared rooms. Its long-term direction combines reservations, occupancy records, floor plans, visitor coordination and evidence-based space utilization insights.
+Enterprise workplace operations for locations, shared spaces and reservations.
 
-## Current milestone: Enterprise foundation
+## Milestone 1 — Foundation
+TypeScript monorepo with React/Vite, Express, MongoDB/Mongoose, environment validation, structured logging, security middleware, health endpoints, Docker and CI.
 
-This release establishes a TypeScript MERN foundation: React + TypeScript + Vite frontend, Express + TypeScript API, MongoDB/Mongoose connectivity, validated environment configuration, centralized security and error handling, health endpoints, Docker Compose, CI and architecture documentation.
+## Milestone 2 — Workplace operations
+Organization access and membership, tenant-scoped locations/floors/space inventory, booking operations with overlap checks, audit events and a React operator console.
 
-The overview is intentionally illustrative. It does not report live workplace utilization, bookings, occupancy telemetry or visitor activity.
+## Local setup
+1. Copy `.env.example` to `.env`.
+2. Set `AUTH_SECRET` to a unique random value of at least 32 characters.
+3. Run `docker compose up --build` for MongoDB and app containers, or install dependencies with `npm install` and run `npm run dev`.
+4. Open the web app at `http://localhost:5173` and the API at `http://localhost:4000`.
 
-## Quick start
+## Quality checks
+`npm run typecheck`, `npm test`, `npm run audit`, `npm run build`.
 
-1. Copy `.env.example` to `.env` and adjust local values.
-2. Start MongoDB locally or run `docker compose up --build`.
-3. Install dependencies with `npm install`.
-4. Start services with `npm run dev`.
-
-API: `http://localhost:4000`; web: `http://localhost:5173`.
-
-## Quality commands
-
-- `npm run typecheck`
-- `npm test`
-- `npm run audit`
-- `npm run build`
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for architecture boundaries and roadmap.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/MILESTONE-2-WORKPLACE-OPERATIONS.md](docs/MILESTONE-2-WORKPLACE-OPERATIONS.md). Utilization, occupancy telemetry, external calendar integrations and visitor workflows are not implemented in these milestones.
