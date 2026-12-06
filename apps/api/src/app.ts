@@ -11,7 +11,7 @@ app.disable("x-powered-by");app.use(helmet());app.use(cors({origin:env.WEB_ORIGI
 app.use((req,res,next)=>{const start=process.hrtime.bigint();res.on("finish",()=>logger.info({method:req.method,path:req.path,statusCode:res.statusCode,durationMs:Number(process.hrtime.bigint()-start)/1e6},"http request"));next();});
 app.get("/health/live",(_req,res)=>res.status(200).json({status:"ok"}));
 app.get("/health/ready",(_req,res)=>{const ready=mongoose.connection.readyState===1;res.status(ready?200:503).json({status:ready?"ready":"not_ready",database:ready?"connected":"disconnected"});});
-app.get("/api/v1/platform",(_req,res)=>res.json({name:"SpaceIQ",version:"1.0.0",capabilities:["organization-access","workplace-directory","space-inventory","space-reservations"],integrations:[]}));
+app.get("/api/v1/platform",(_req,res)=>res.json({name:"SpaceIQ",version:"1.0.0",capabilities:["organization-access","workplace-directory","space-inventory","space-reservations","workplace-demand-analytics","visitor-coordination","check-in-occupancy-ledger"],integrations:[]}));
 app.use("/api/v1/auth",authRouter);
 app.use("/api/v1",operationsRouter);
 app.use((_req,res)=>res.status(404).json({error:{code:"NOT_FOUND",message:"Resource not found"}}));
