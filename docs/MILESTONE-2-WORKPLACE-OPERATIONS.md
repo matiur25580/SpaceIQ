@@ -26,3 +26,20 @@ All business-resource queries include the organization resolved from the signed 
 - Booking overlap is checked before insertion. A high-concurrency production booking service should additionally serialize allocation per space or use a transactional reservation strategy to prevent simultaneous conflicting requests.
 - Audit events are append-oriented application records; database-level immutable retention and export controls are deployment concerns.
 - No SSO, calendar provider, floor-plan GIS, occupancy sensor, visitor-management integration, payment or workplace utilization analytics is connected.
+
+
+# Milestone 3 — Workplace demand & utilization intelligence
+
+## Delivered capabilities
+- Organization-scoped reservation analytics with an optional site filter and a bounded date window (maximum 90 days).
+- Reservation totals by lifecycle state, booked hours (cancelled reservations excluded), and unique spaces with bookings.
+- Demand breakdown by site and space type, daily reservation-start trends and peak reservation start hours.
+- Per-space demand by weekday for a bounded date window.
+- React dashboard for booked-hour trends, location demand, space-type demand and peak reservation hours.
+
+## API
+- `GET /api/v1/analytics/overview?siteId=&from=&to=` — organization-wide or site-specific reservation analytics. Defaults to the previous 30 days.
+- `GET /api/v1/analytics/spaces/:spaceId/demand?from=&to=` — weekday demand profile for one organization-owned space.
+
+## Interpretation boundaries
+This milestone calculates demand from reservation records only. Booked hours are clipped to the requested date window and cancelled reservations are excluded from booked-hour totals. The system does not infer actual occupancy, employee attendance, desk presence, utilization percentages against assumed working hours, or real-estate optimization recommendations. No occupancy sensors, Wi-Fi presence, access-control or calendar integrations are connected.
