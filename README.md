@@ -20,3 +20,5 @@ Organization access and membership, tenant-scoped locations/floors/space invento
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/MILESTONE-2-WORKPLACE-OPERATIONS.md](docs/MILESTONE-2-WORKPLACE-OPERATIONS.md). Utilization, occupancy telemetry, external calendar integrations and visitor workflows are not implemented in these milestones.
 
 - **M3 — Workplace demand intelligence:** reservation-based booked-hour analytics, location/space-type demand, weekday patterns and peak booking times; not physical occupancy measurement.
+
+- **M4 — Visitor & occupancy management:** visitor invitations and front-desk check-in/out, reservation check-in/out and an auditable occupancy ledger based on explicit arrival/departure events.
