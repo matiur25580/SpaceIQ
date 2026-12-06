@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
-import{Router,Request,Response,NextFunction}from"express";import{z}from"zod";import{AuditEvent,Booking,Floor,Membership,OccupancyEvent,Site,Space,Visitor}from"./models.js";\nimport{randomBytes}from"node:crypto";import{verifyAccessToken}from"./security.js";
+import{Router,Request,Response,NextFunction}from"express";import{z}from"zod";import{AuditEvent,Booking,Floor,Membership,OccupancyEvent,Site,Space,Visitor}from"./models.js";
+import{randomBytes}from"node:crypto";import{verifyAccessToken}from"./security.js";
 type Actor={userId:string;organizationId:string;role:string};declare global{namespace Express{interface Request{actor?:Actor}}}
 export const operationsRouter=Router();
 const fail=(res:Response,status:number,code:string,message:string)=>res.status(status).json({error:{code,message}});
