@@ -1,4 +1,2 @@
-import "dotenv/config";
-import { z } from "zod";
-const schema=z.object({NODE_ENV:z.enum(["development","test","production"]).default("development"),PORT:z.coerce.number().int().positive().max(65535).default(4000),MONGODB_URI:z.string().min(1).default("mongodb://127.0.0.1:27017/spaceiq"),WEB_ORIGIN:z.string().url().default("http://localhost:5173"),LOG_LEVEL:z.enum(["fatal","error","warn","info","debug","trace","silent"]).default("info")});
-export const env=schema.parse(process.env);
+import "dotenv/config";import{z}from"zod";
+const schema=z.object({NODE_ENV:z.enum(["development","test","production"]).default("development"),PORT:z.coerce.number().int().positive().max(65535).default(4000),MONGODB_URI:z.string().min(1).default("mongodb://127.0.0.1:27017/spaceiq"),WEB_ORIGIN:z.string().url().default("http://localhost:5173"),LOG_LEVEL:z.enum(["fatal","error","warn","info","debug","trace","silent"]).default("info"),AUTH_SECRET:z.string().min(32).default("local-development-only-secret-change-me-123456")}).refine(v=>v.NODE_ENV!=="production"||v.AUTH_SECRET!=="local-development-only-secret-change-me-123456",{message:"AUTH_SECRET must be explicitly configured in production",path:["AUTH_SECRET"]});export const env=schema.parse(process.env);

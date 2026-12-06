@@ -1,0 +1,9 @@
+import{createHash,createHmac,randomBytes,scrypt as scryptCb,timingSafeEqual}from"node:crypto";import{promisify}from"node:util";import{env}from"./config.js";
+const scrypt=promisify(scryptCb);
+const secret=()=>env.AUTH_SECRET;
+export async function hashPassword(password:string){const salt=randomBytes(16).toString("hex");const key=await scrypt(password,salt,64) as Buffer;return salt+":"+key.toString("hex");}
+export async function verifyPassword(password:string,stored:string){const [salt,hex]=stored.split(":");if(!salt||!hex)return false;const key=await scrypt(password,salt,64) as Buffer;const expected=Buffer.from(hex,"hex");return expected.length===key.length&&timingSafeEqual(key,expected);}
+export function hashToken(token:string){return createHash("sha256").update(token).digest("hex");}
+export function createAccessToken(payload:{sub:string;org:string;role:string}){const header=Buffer.from(JSON.stringify({alg:"HS256",typ:"JWT"})).toString("base64url");const body=Buffer.from(JSON.stringify({...payload,iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+900})).toString("base64url");const signature=createHmac("sha256",secret()).update(header+"."+body).digest("base64url");return header+"."+body+"."+signature;}
+export function verifyAccessToken(token:string){const parts=token.split(".");if(parts.length!==3)throw new Error("Invalid token");const expected=createHmac("sha256",secret()).update(parts[0]+"."+parts[1]).digest();const actual=Buffer.from(parts[2],"base64url");if(actual.length!==expected.length||!timingSafeEqual(actual,expected))throw new Error("Invalid token");const payload=JSON.parse(Buffer.from(parts[1],"base64url").toString()) as {sub:string;org:string;role:string;exp:number};if(!payload.sub||!payload.org||payload.exp<=Math.floor(Date.now()/1000))throw new Error("Expired token");return payload;}
+export function newRefreshToken(){return randomBytes(48).toString("base64url");}
