@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import{Router,Request,Response,NextFunction}from"express";import{z}from"zod";import{AuditEvent,Booking,Floor,Membership,Site,Space}from"./models.js";import{verifyAccessToken}from"./security.js";
 type Actor={userId:string;organizationId:string;role:string};declare global{namespace Express{interface Request{actor?:Actor}}}
 export const operationsRouter=Router();
