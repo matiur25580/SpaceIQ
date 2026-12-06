@@ -43,3 +43,25 @@ All business-resource queries include the organization resolved from the signed 
 
 ## Interpretation boundaries
 This milestone calculates demand from reservation records only. Booked hours are clipped to the requested date window and cancelled reservations are excluded from booked-hour totals. The system does not infer actual occupancy, employee attendance, desk presence, utilization percentages against assumed working hours, or real-estate optimization recommendations. No occupancy sensors, Wi-Fi presence, access-control or calendar integrations are connected.
+
+
+# Milestone 4 — Visitor coordination & occupancy management
+
+## Delivered capabilities
+- Tenant-scoped visitor invitations linked to an active site and the authenticated host, with visitor code, contact metadata, visit purpose/type and scheduled start/end.
+- Visitor lifecycle: invited → checked in → checked out, with cancellation permitted before arrival. Check-in is limited to 30 minutes before the scheduled start through the scheduled end.
+- Front-desk manager controls for visitor check-in/out; hosts can view their own visitor records and cancel their pending invitations. Workplace managers can view organization-wide visitor records.
+- Reservation check-in/out for booking owners and workplace managers. Check-in creates an occupancy event; check-out closes it and completes the booking.
+- Occupancy ledger for active visitor and reservation check-ins, with current organization/site occupancy listing and site-level counts.
+- Append-oriented audit events for invitations, visitor arrival/departure and reservation check-in/out.
+- React visitor invitation register and occupancy dashboard.
+
+## API
+- `POST /api/v1/visitors` — create a visitor invitation for an active site.
+- `GET /api/v1/visitors?siteId=&status=&page=&limit=`, `GET /api/v1/visitors/:visitorId` — role-scoped visitor records.
+- `PATCH /api/v1/visitors/:visitorId/check-in`, `PATCH /api/v1/visitors/:visitorId/check-out`, `PATCH /api/v1/visitors/:visitorId/cancel` — visitor lifecycle.
+- `PATCH /api/v1/bookings/:bookingId/check-in`, `PATCH /api/v1/bookings/:bookingId/check-out` — reservation occupancy lifecycle.
+- `GET /api/v1/occupancy/current?siteId=` — current active occupancy records (workplace managers only).
+
+## Privacy, governance and boundaries
+Visitor records are scoped to the authenticated organization. Non-manager users can see only visitors they host; organization-wide visitor and occupancy views require owner/admin/workplace_manager roles. No identity-document collection, identity verification, badge printing, door access, CCTV, Wi-Fi presence, or external visitor-management integration is implemented. Occupancy counts reflect explicit check-in events only and are not passive presence detection or a guaranteed complete headcount. Visitor and booking check-in actions are operational records, not physical access authorization.
