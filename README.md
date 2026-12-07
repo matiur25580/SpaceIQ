@@ -17,7 +17,7 @@ Organization access and membership, tenant-scoped locations/floors/space invento
 ## Quality checks
 `npm run typecheck`, `npm test`, `npm run audit`, `npm run build`.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/MILESTONE-2-WORKPLACE-OPERATIONS.md](docs/MILESTONE-2-WORKPLACE-OPERATIONS.md). Utilization, occupancy telemetry, external calendar integrations and visitor workflows are not implemented in these milestones.
+API and security references: [API documentation](docs/API.md) · [Security test matrix](docs/security-test-matrix.md).\n\nSee [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/MILESTONE-2-WORKPLACE-OPERATIONS.md](docs/MILESTONE-2-WORKPLACE-OPERATIONS.md). Utilization, occupancy telemetry, external calendar integrations and visitor workflows are not implemented in these milestones.
 
 - **M3 — Workplace demand intelligence:** reservation-based booked-hour analytics, location/space-type demand, weekday patterns and peak booking times; not physical occupancy measurement.
 
