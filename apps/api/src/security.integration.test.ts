@@ -208,14 +208,14 @@ integration("SpaceIQ tenant and visitor occupancy integration", () => {
     const tenant = await register("ConcurrentBooking");
     const site = await createSite(tenant.accessToken, "BOOKING-RACE");
     const floorResponse = await request(app)
-      .post(`/api/v1/sites/${site._id}/floors`)
+      .post("/api/v1/floors")
       .set("Authorization", `Bearer ${tenant.accessToken}`)
-      .send({ code: "F1", name: "First floor", level: 1 });
+      .send({ siteId: site._id, code: "F1", name: "First floor", level: 1 });
     expect(floorResponse.status).toBe(201);
     const spaceResponse = await request(app)
-      .post(`/api/v1/sites/${site._id}/spaces`)
+      .post("/api/v1/spaces")
       .set("Authorization", `Bearer ${tenant.accessToken}`)
-      .send({ floorId: floorResponse.body.floor._id, code: "MR-01", name: "Meeting room", kind: "meeting_room", capacity: 8 });
+      .send({ siteId: site._id, floorId: floorResponse.body.item._id, code: "MR-01", name: "Meeting room", kind: "meeting_room", capacity: 8 });
     expect(spaceResponse.status).toBe(201);
 
     const startsAt = new Date(Date.now() + 2 * 60 * 60_000).toISOString();
@@ -223,7 +223,7 @@ integration("SpaceIQ tenant and visitor occupancy integration", () => {
     const createBooking = () => request(app)
       .post("/api/v1/bookings")
       .set("Authorization", `Bearer ${tenant.accessToken}`)
-      .send({ spaceId: spaceResponse.body.space._id, startsAt, endsAt, purpose: "Concurrency verification" });
+      .send({ spaceId: spaceResponse.body.item._id, startsAt, endsAt, purpose: "Concurrency verification" });
     const results = await Promise.all([createBooking(), createBooking()]);
     expect(results.map((result) => result.status).sort()).toEqual([201, 409]);
     expect(await mongoose.model("Booking").countDocuments({ spaceId: spaceResponse.body.space._id, status: "confirmed" })).toBe(1);
