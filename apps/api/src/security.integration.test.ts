@@ -134,6 +134,28 @@ integration("SpaceIQ tenant and visitor occupancy integration", () => {
     expect(event?.checkedOutAt).toBeInstanceOf(Date);
   });
 
+  it("serializes concurrent overlapping bookings for the same space", async () => {
+    const tenant = await register("BookingRace");
+    const site = await createSite(tenant.accessToken, "BOOKING-RACE");
+    const floorResponse = await request(app).post("/api/v1/floors")
+      .set("Authorization", `Bearer ${tenant.accessToken}`)
+      .send({ siteId: site._id, code: "F1", name: "First floor", level: 1 });
+    expect(floorResponse.status).toBe(201);
+    const spaceResponse = await request(app).post("/api/v1/spaces")
+      .set("Authorization", `Bearer ${tenant.accessToken}`)
+      .send({ siteId: site._id, floorId: floorResponse.body.item._id, code: "ROOM-01", name: "Meeting room", kind: "meeting_room", capacity: 8 });
+    expect(spaceResponse.status).toBe(201);
+    const startsAt = new Date(Date.now() + 60 * 60_000).toISOString();
+    const endsAt = new Date(Date.now() + 2 * 60 * 60_000).toISOString();
+    const create = () => request(app).post("/api/v1/bookings")
+      .set("Authorization", `Bearer ${tenant.accessToken}`)
+      .send({ spaceId: spaceResponse.body.item._id, startsAt, endsAt, purpose: "Concurrent booking test" });
+    const responses = await Promise.all([create(), create()]);
+    expect(responses.map(response => response.status).sort()).toEqual([201, 409]);
+    expect(await mongoose.model("Booking").countDocuments({ spaceId: spaceResponse.body.item._id, status: "confirmed" })).toBe(1);
+    expect(await mongoose.model("Space").countDocuments({ _id: spaceResponse.body.item._id, bookingLockToken: { $exists: true } })).toBe(0);
+  });
+
   it("enforces current membership and one-time refresh rotation with logout revocation", async () => {
     const tenant = await register("Session");
     const sessions = mongoose.model("RefreshSession");
