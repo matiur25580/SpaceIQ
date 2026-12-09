@@ -7,9 +7,10 @@ This matrix separates automated evidence from remaining assurance work. A missin
 | Area | Existing evidence | Limitation |
 |---|---|---|
 | HTTP foundation | Liveness, stable 404, public platform metadata and registration validation tests | Readiness is not exercised against controlled MongoDB connection states |
-| Authentication boundary | Existing unauthenticated checks for sites, spaces, bookings, visitors, occupancy and analytics | Coverage is partial; this change broadens it across all implemented protected route groups |
-| Session/security primitives | Separate security unit tests exist | Not a complete HTTP refresh/replay/logout integration matrix |
-| Booking and occupancy workflows | Implementation enforces tenant scope, overlap and explicit check-in/out transitions | No full two-tenant persistence-backed workflow suite |
+| Authentication boundary | Existing unauthenticated checks for sites, spaces, bookings, visitors, occupancy and analytics; integration verifies membership removal invalidates existing access | No exhaustive role matrix for every route |
+| Session/security primitives | Unit tests plus MongoDB-backed concurrent refresh rotation, replay rejection and logout revocation | Expiry-window boundary and multiple-device session management still need broader coverage |
+| Tenant isolation | MongoDB-backed two-organization site/floor checks and visitor list/detail isolation | Booking, analytics, audit and all parent-reference permutations need additional tenant fixtures |
+| Visitor and occupancy workflows | MongoDB-backed visitor invitation, cross-tenant visibility, check-in, active occupancy, check-out and closed-ledger verification | Booking-derived occupancy and concurrent check-in/out race cases remain open |
 
 ## Prioritized gaps
 
