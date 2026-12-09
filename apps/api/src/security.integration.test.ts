@@ -226,7 +226,7 @@ integration("SpaceIQ tenant and visitor occupancy integration", () => {
       .send({ spaceId: spaceResponse.body.item._id, startsAt, endsAt, purpose: "Concurrency verification" });
     const results = await Promise.all([createBooking(), createBooking()]);
     expect(results.map((result) => result.status).sort()).toEqual([201, 409]);
-    expect(await mongoose.model("Booking").countDocuments({ spaceId: spaceResponse.body.space._id, status: "confirmed" })).toBe(1);
+    expect(await mongoose.model("Booking").countDocuments({ spaceId: spaceResponse.body.item._id, status: "confirmed" })).toBe(1);
   });
 
 });
