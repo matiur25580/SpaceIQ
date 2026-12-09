@@ -4,7 +4,19 @@ import{randomBytes}from"node:crypto";import{verifyAccessToken}from"./security.js
 type Actor={userId:string;organizationId:string;role:string};declare global{namespace Express{interface Request{actor?:Actor}}}
 export const operationsRouter=Router();
 const fail=(res:Response,status:number,code:string,message:string)=>res.status(status).json({error:{code,message}});
-async function auth(req:Request,res:Response,next:NextFunction){try{const header=req.header("authorization")??"";if(!header.startsWith("Bearer "))return fail(res,401,"UNAUTHENTICATED","Bearer access token required");const p=verifyAccessToken(header.slice(7));const membership=await Membership.findOne({userId:p.sub,organizationId:p.org});if(!membership)return fail(res,401,"MEMBERSHIP_REVOKED","Organization membership is no longer active");req.actor={userId:p.sub,organizationId:p.org,role:membership.role};next();}catch{return fail(res,401,"INVALID_TOKEN","Access token is invalid or expired");}}
+async function auth(req:Request,res:Response,next:NextFunction){
+  const header=req.header("authorization")??"";
+  if(!header.startsWith("Bearer "))return fail(res,401,"UNAUTHENTICATED","Bearer access token required");
+  let claims:ReturnType<typeof verifyAccessToken>;
+  try{claims=verifyAccessToken(header.slice(7));}
+  catch{return fail(res,401,"INVALID_TOKEN","Access token is invalid or expired");}
+  try{
+    const membership=await Membership.findOne({userId:claims.sub,organizationId:claims.org});
+    if(!membership)return fail(res,401,"MEMBERSHIP_REVOKED","Organization membership is no longer active");
+    req.actor={userId:claims.sub,organizationId:claims.org,role:membership.role};
+    next();
+  }catch(error){next(error);}
+}
 operationsRouter.use(auth);
 const roles=["owner","admin","workplace_manager"] as const;
 function requireRole(req:Request,res:Response){if(!req.actor||!roles.includes(req.actor.role as typeof roles[number])){fail(res,403,"FORBIDDEN","Your role cannot perform this operation");return false;}return true;}
