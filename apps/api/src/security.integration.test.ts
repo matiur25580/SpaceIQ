@@ -134,6 +134,43 @@ integration("SpaceIQ tenant and visitor occupancy integration", () => {
     expect(event?.checkedOutAt).toBeInstanceOf(Date);
   });
 
+
+  it("rejects an expired refresh session even before the TTL cleanup worker removes it", async () => {
+    const tenant = await register("ExpiredSession");
+    const sessions = mongoose.model("RefreshSession");
+    await sessions.updateOne(
+      { userId: new mongoose.Types.ObjectId(tenant.user.id), revokedAt: null },
+      { $set: { expiresAt: new Date(Date.now() - 1_000) } },
+    );
+
+    const expired = await request(app)
+      .post("/api/v1/auth/refresh")
+      .send({ refreshToken: tenant.refreshToken });
+
+    expect(expired.status).toBe(401);
+    expect(expired.body.error.code).toBe("INVALID_REFRESH_TOKEN");
+  });
+
+  it("uses the current membership role rather than the role captured in an older access token", async () => {
+    const tenant = await register("RoleChange");
+    const memberships = mongoose.model("Membership");
+    await memberships.updateOne(
+      {
+        userId: new mongoose.Types.ObjectId(tenant.user.id),
+        organizationId: new mongoose.Types.ObjectId(tenant.organization.id),
+      },
+      { $set: { role: "member" } },
+    );
+
+    const write = await request(app)
+      .post("/api/v1/sites")
+      .set("Authorization", `Bearer ${tenant.accessToken}`)
+      .send({ code: "ROLE-CHANGE", name: "Must remain protected", timezone: "Asia/Kolkata" });
+
+    expect(write.status).toBe(403);
+    expect(write.body.error.code).toBe("FORBIDDEN");
+  });
+
   it("enforces current membership and one-time refresh rotation with logout revocation", async () => {
     const tenant = await register("Session");
     const sessions = mongoose.model("RefreshSession");
