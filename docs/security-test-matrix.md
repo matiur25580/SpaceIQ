@@ -9,7 +9,7 @@ This matrix separates automated evidence from remaining assurance work. A missin
 | HTTP foundation | Liveness, stable 404, public platform metadata and registration validation tests | Readiness is not exercised against controlled MongoDB connection states |
 | Authentication boundary | Existing unauthenticated checks for sites, spaces, bookings, visitors, occupancy and analytics; integration verifies membership removal invalidates existing access | No exhaustive role matrix for every route |
 | Session/security primitives | Unit tests plus MongoDB-backed concurrent refresh rotation, replay rejection and logout revocation | Expiry-window boundary and multiple-device session management still need broader coverage |
-| Tenant isolation | MongoDB-backed two-organization site/floor checks and visitor list/detail isolation | Booking, analytics, audit and all parent-reference permutations need additional tenant fixtures |
+| Tenant isolation | MongoDB-backed two-organization site/floor checks and visitor list/detail isolation; concurrent booking integration proves one reservation wins for an overlapping space/time slot | Booking, analytics, audit and all parent-reference permutations need additional tenant fixtures |
 | Visitor and occupancy workflows | MongoDB-backed visitor invitation, cross-tenant visibility, check-in, active occupancy, check-out and closed-ledger verification | Booking-derived occupancy and concurrent check-in/out race cases remain open |
 
 ## Prioritized gaps
@@ -19,7 +19,7 @@ This matrix separates automated evidence from remaining assurance work. A missin
 - Role matrix for owner/admin/workplace_manager/member across every mutation and privileged occupancy/visitor endpoint.
 - Token tests for expired/tampered/wrong-organization claims and membership revocation after token issuance.
 - Refresh-token rotation replay, logout revocation, concurrent refresh and session expiry tests.
-- Booking race-condition tests proving overlapping reservations cannot both succeed under concurrency.
+- MongoDB-backed concurrent booking tests prove that only one overlapping reservation succeeds. The booking endpoint serializes writes with a per-space, expiring database lock before checking conflicts and creating the reservation.
 
 ### P1 — high value
 - Cross-tenant parent-reference tests for site/floor/space and visitor site IDs.
