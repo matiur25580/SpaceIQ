@@ -129,7 +129,7 @@ integration("SpaceIQ tenant and visitor occupancy integration", () => {
     expect(afterCheckOut.body.total).toBe(0);
 
     const events = mongoose.model("OccupancyEvent");
-    const event = await events.findOne({ sourceType: "visitor", sourceId: visitorId }).lean();
+    const event = (await events.findOne({ sourceType: "visitor", sourceId: visitorId }).lean()) as { status?: string; checkedOutAt?: Date } | null;
     expect(event?.status).toBe("closed");
     expect(event?.checkedOutAt).toBeInstanceOf(Date);
   });
